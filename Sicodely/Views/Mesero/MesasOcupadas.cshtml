@@ -1,0 +1,938 @@
+﻿@model Sicodely.Models.MesasOcupadasViewModel
+@using Microsoft.EntityFrameworkCore
+@using Sicodely.Data
+@{
+    ViewData["Title"] = "Mesas Ocupadas - Sicodely";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+            :root {
+                --bg-dark: #1A1211;
+                --card-bg: rgba(35, 45, 46, 0.75);
+                --primary: #E89C9A;
+                --primary-dark: #C97C7A;
+                --secondary: #8B5E3C;
+                --text-light: #F5EFE6;
+                --text-muted: #9EAAA9;
+                --radius: 20px;
+                --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            body {
+                font-family: 'Inter', sans-serif;
+                background: var(--bg-dark);
+                color: var(--text-light);
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                overflow-x: hidden;
+                position: relative;
+            }
+
+            /* FONDO CON AURAS FLOTANTES ANIMADAS */
+            .fondo-sicodely {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: -3;
+                background-color: #1A1211;
+                overflow: hidden;
+            }
+
+                .fondo-sicodely::before,
+                .fondo-sicodely::after {
+                    content: '';
+                    position: absolute;
+                    border-radius: 50%;
+                    filter: blur(80px);
+                    opacity: 0.4;
+                }
+
+                .fondo-sicodely::before {
+                    width: 400px;
+                    height: 400px;
+                    background: rgba(232, 156, 154, 0.3);
+                    top: -100px;
+                    left: -100px;
+                    animation: flotarAura1 20s ease-in-out infinite alternate;
+                }
+
+                .fondo-sicodely::after {
+                    width: 500px;
+                    height: 500px;
+                    background: rgba(139, 94, 60, 0.25);
+                    bottom: -150px;
+                    right: -150px;
+                    animation: flotarAura2 25s ease-in-out infinite alternate;
+                }
+
+            .aura-extra {
+                position: absolute;
+                width: 300px;
+                height: 300px;
+                border-radius: 50%;
+                filter: blur(80px);
+                background: rgba(46, 94, 99, 0.25);
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                animation: flotarAura3 15s ease-in-out infinite alternate;
+            }
+
+            @@keyframes flotarAura1 {
+                0% {
+                    transform: translate(0, 0) scale(1);
+                }
+
+                100% {
+                    transform: translate(100px, 100px) scale(1.2);
+                }
+            }
+
+            @@keyframes flotarAura2 {
+                0% {
+                    transform: translate(0, 0) scale(1);
+                }
+
+                100% {
+                    transform: translate(-100px, -100px) scale(1.1);
+                }
+            }
+
+            @@keyframes flotarAura3 {
+                0% {
+                    transform: translate(-50%, -50%) scale(1);
+                }
+
+                100% {
+                    transform: translate(-30%, -70%) scale(1.3);
+                }
+            }
+
+            header {
+                background: rgba(26, 18, 17, 0.85);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                padding: 1rem 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 1px solid rgba(232,156,154,0.1);
+                z-index: 1000;
+                box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+            }
+
+            .header-left {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .logo-img {
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                border: 3px solid var(--primary);
+                object-fit: cover;
+                box-shadow: 0 0 20px rgba(232,156,154,0.4);
+                animation: pulseBorder 3s ease-in-out infinite;
+                transition: transform 0.3s ease;
+            }
+
+                .logo-img:hover {
+                    transform: rotate(10deg) scale(1.1);
+                }
+
+            @@keyframes pulseBorder {
+                0%, 100% {
+                    border-color: var(--primary);
+                    box-shadow: 0 0 20px rgba(232, 156, 154, 0.4);
+                }
+
+                50% {
+                    border-color: var(--secondary);
+                    box-shadow: 0 0 40px rgba(139, 94, 60, 0.6);
+                }
+            }
+
+            .logo-text h1 {
+                font-family: 'Playfair Display', serif;
+                font-size: 1.5rem;
+                color: var(--primary);
+                line-height: 1;
+                letter-spacing: 1px;
+            }
+
+            .logo-text p {
+                font-size: 0.65rem;
+                color: var(--text-muted);
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                margin-top: 2px;
+            }
+
+            .header-user {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+            }
+
+                .header-user .name {
+                    font-weight: 600;
+                    color: var(--text-light);
+                    font-size: 0.9rem;
+                }
+
+                .header-user .role {
+                    font-size: 0.7rem;
+                    color: var(--text-muted);
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                }
+
+            .btn-back {
+                background: transparent;
+                border: 1px solid var(--primary);
+                color: var(--primary);
+                padding: 0.5rem 1.2rem;
+                border-radius: 30px;
+                cursor: pointer;
+                transition: 0.3s;
+                font-size: 0.85rem;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                text-decoration: none;
+            }
+
+                .btn-back:hover {
+                    background: var(--primary);
+                    color: var(--bg-dark);
+                    box-shadow: 0 0 15px rgba(232,156,154,0.4);
+                }
+
+            .main-content {
+                flex: 1;
+                padding: 2rem;
+                position: relative;
+                z-index: 10;
+            }
+
+            .section-title {
+                font-family: 'Playfair Display', serif;
+                font-size: 2rem;
+                color: var(--text-light);
+                margin-bottom: 2rem;
+                border-bottom: 2px solid var(--primary);
+                padding-bottom: 0.5rem;
+                display: inline-block;
+            }
+
+            .mesas-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .mesa-card {
+                background: var(--card-bg);
+                border-radius: var(--radius);
+                padding: 1.5rem;
+                border: 1px solid rgba(255,255,255,0.05);
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+                backdrop-filter: blur(10px);
+                transition: 0.3s;
+            }
+
+                .mesa-card:hover {
+                    border-color: rgba(232,156,154,0.3);
+                    transform: translateY(-5px);
+                    box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+                }
+
+            .mesa-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+                padding-bottom: 0.8rem;
+            }
+
+            .mesa-numero {
+                font-size: 1.5rem;
+                font-weight: 800;
+                color: var(--primary);
+                font-family: 'Playfair Display', serif;
+            }
+
+            .mesa-estado {
+                background: rgba(232,156,154,0.15);
+                color: var(--primary);
+                padding: 0.3rem 0.8rem;
+                border-radius: 20px;
+                font-size: 0.75rem;
+                font-weight: 600;
+            }
+
+            .pedido-info {
+                font-size: 0.9rem;
+                color: var(--text-muted);
+            }
+
+                .pedido-info strong {
+                    color: var(--text-light);
+                }
+
+            .pedido-items {
+                font-size: 0.85rem;
+                color: var(--text-muted);
+                margin-top: 0.5rem;
+                background: rgba(0,0,0,0.2);
+                border-radius: 10px;
+                padding: 10px;
+                list-style: none;
+                max-height: 200px;
+                overflow-y: auto;
+            }
+
+                .pedido-items li {
+                    padding: 0.4rem 0;
+                    border-bottom: 1px dashed rgba(255,255,255,0.05);
+                    display: flex;
+                    flex-direction: column;
+                }
+
+                    .pedido-items li:last-child {
+                        border-bottom: none;
+                    }
+
+            .pedido-total {
+                font-size: 1.2rem;
+                font-weight: 800;
+                color: var(--text-light);
+                margin-top: auto;
+                text-align: right;
+            }
+
+            .card-actions {
+                display: flex;
+                gap: 0.8rem;
+                margin-top: 0.5rem;
+            }
+
+            .btn-accion {
+                flex: 1;
+                padding: 0.8rem;
+                border-radius: 10px;
+                font-weight: 700;
+                font-size: 0.85rem;
+                cursor: pointer;
+                transition: 0.3s;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 8px;
+                border: none;
+            }
+
+            .btn-pdf {
+                background: rgba(232,156,154,0.1);
+                color: var(--primary);
+                border: 1px solid var(--primary);
+            }
+
+                .btn-pdf:hover {
+                    background: var(--primary);
+                    color: var(--bg-dark);
+                }
+
+            .btn-cobrar {
+                background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+                color: var(--bg-dark);
+            }
+
+                .btn-cobrar:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 20px rgba(232,156,154,0.3);
+                }
+
+            .empty-state {
+                text-align: center;
+                padding: 5rem 2rem;
+                color: var(--text-muted);
+            }
+
+                .empty-state i {
+                    font-size: 4rem;
+                    margin-bottom: 1.5rem;
+                    color: rgba(255,255,255,0.05);
+                }
+
+            footer {
+                background: #1E1E1E;
+                padding: 1rem 0;
+                border-top: 2px solid var(--primary);
+                position: relative;
+                z-index: 10;
+                text-align: center;
+            }
+
+            .social-footer {
+                display: flex;
+                justify-content: center;
+                gap: 1.5rem;
+                margin-bottom: 0.3rem;
+            }
+
+                .social-footer a {
+                    color: var(--text-muted);
+                    font-size: 1.2rem;
+                    transition: 0.3s;
+                }
+
+                    .social-footer a:hover {
+                        color: var(--primary);
+                        transform: translateY(-5px) scale(1.1);
+                    }
+
+            .copyright {
+                font-size: 0.65rem;
+                color: #777;
+            }
+
+            /* MODAL DE PAGO */
+            .modal-pago {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.85);
+                backdrop-filter: blur(8px);
+                display: none;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+            }
+
+                .modal-pago.active {
+                    display: flex;
+                }
+
+            .modal-pago-box {
+                background: var(--card-bg);
+                border: 1px solid var(--primary);
+                border-radius: 24px;
+                padding: 2rem;
+                max-width: 450px;
+                width: 90%;
+                text-align: center;
+                box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+                animation: modalAppear 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            }
+
+            @@keyframes modalAppear {
+                from {
+                    opacity: 0;
+                    transform: scale(0.9) translateY(20px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: scale(1) translateY(0);
+                }
+            }
+
+            .modal-pago-box h3 {
+                font-family: 'Playfair Display', serif;
+                color: var(--primary);
+                font-size: 1.5rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .modal-pago-box p {
+                color: var(--text-muted);
+                font-size: 0.9rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .modal-total {
+                font-size: 2.5rem;
+                font-weight: 800;
+                color: var(--text-light);
+                margin-bottom: 2rem;
+                font-family: 'Playfair Display', serif;
+            }
+
+            .metodos-pago {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 10px;
+                margin-bottom: 1.5rem;
+            }
+
+            .metodo-btn {
+                padding: 1.2rem 0.5rem;
+                border-radius: 15px;
+                border: 2px solid rgba(255,255,255,0.1);
+                background: rgba(255,255,255,0.03);
+                color: var(--text-light);
+                cursor: pointer;
+                transition: 0.3s;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+                font-weight: 600;
+                font-size: 0.8rem;
+            }
+
+                .metodo-btn i {
+                    font-size: 1.8rem;
+                    transition: 0.3s;
+                }
+
+                .metodo-btn:hover {
+                    border-color: var(--primary);
+                    background: rgba(232,156,154,0.1);
+                    transform: translateY(-3px);
+                }
+
+                .metodo-btn.active {
+                    background: var(--primary);
+                    color: var(--bg-dark);
+                    border-color: var(--primary);
+                    box-shadow: 0 0 20px rgba(232,156,154,0.4);
+                }
+
+                    .metodo-btn.active i {
+                        color: var(--bg-dark);
+                    }
+
+            .qr-container {
+                display: none;
+                margin-bottom: 1.5rem;
+                padding: 1rem;
+                background: #fff;
+                border-radius: 15px;
+                animation: fadeIn 0.4s ease-out;
+            }
+
+                .qr-container.active {
+                    display: block;
+                }
+
+                .qr-container img {
+                    width: 100%;
+                    max-width: 250px;
+                    height: auto;
+                    display: block;
+                    margin: 0 auto;
+                }
+
+                .qr-container p {
+                    color: #333;
+                    font-size: 0.8rem;
+                    margin-top: 10px;
+                    font-weight: 600;
+                }
+
+            .modal-buttons {
+                display: flex;
+                gap: 10px;
+            }
+
+                .modal-buttons button {
+                    flex: 1;
+                    padding: 12px;
+                    border-radius: 10px;
+                    border: none;
+                    font-weight: 700;
+                    cursor: pointer;
+                    transition: 0.3s;
+                }
+
+            .btn-cancelar-pago {
+                background: transparent;
+                border: 1px solid var(--text-muted);
+                color: var(--text-muted);
+            }
+
+                .btn-cancelar-pago:hover {
+                    background: rgba(255,255,255,0.05);
+                }
+
+            .btn-confirmar-pago {
+                background: var(--primary);
+                color: var(--bg-dark);
+            }
+
+                .btn-confirmar-pago:hover {
+                    background: var(--secondary);
+                    color: #fff;
+                }
+
+                .btn-confirmar-pago:disabled {
+                    opacity: 0.5;
+                    cursor: not-allowed;
+                }
+
+            @@keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0.95);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+
+            @@media (max-width: 768px) {
+                .mesas-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .header-left h1 {
+                    font-size: 1.2rem;
+                }
+
+                .btn-back span {
+                    display: none;
+                }
+            }
+
+            /* ESTILOS DE LOS TOASTS (NOTIFICACIONES) */
+            .toast-container {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .toast {
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                color: #fff;
+                font-weight: 600;
+                font-size: 0.9rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+                animation: slideInRight 0.3s ease-out;
+                backdrop-filter: blur(10px);
+                max-width: 350px;
+            }
+
+            .toast-success {
+                background: rgba(40, 167, 69, 0.9);
+                border: 1px solid #28a745;
+            }
+
+            .toast-error {
+                background: rgba(220, 53, 69, 0.9);
+                border: 1px solid #dc3545;
+            }
+
+            .toast-info {
+                background: rgba(23, 162, 184, 0.9);
+                border: 1px solid #17a2b8;
+            }
+
+            @@keyframes slideInRight {
+                from {
+                    opacity: 0;
+                    transform: translateX(100%);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+    </style>
+</head>
+<body>
+
+    <div class="fondo-sicodely">
+        <div class="aura-extra"></div>
+    </div>
+
+    <header>
+        <div class="header-left">
+            <img src="~/images/logo.jpg" alt="Sicodely" class="logo-img" onerror="this.src='https://via.placeholder.com/50'">
+            <div class="logo-text">
+                <h1>SICODELY</h1>
+                <p>Café · Comida · Coctel</p>
+            </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:15px;">
+            <div class="header-user">
+                <span class="name" id="nombreHeader">@User.Identity?.Name</span>
+                <span class="role">Mesero</span>
+            </div>
+            <a href="/Home/PanelMesero" class="btn-back"><i class="fas fa-arrow-left"></i> <span>Volver al Panel</span></a>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <h2 class="section-title">Mesas Ocupadas</h2>
+
+        @if (Model.Pedidos == null || !Model.Pedidos.Any())
+        {
+            <div class="empty-state">
+                <i class="fas fa-check-circle"></i>
+                <h3>No hay mesas ocupadas</h3>
+                <p>Todas las mesas están libres en este momento.</p>
+            </div>
+        }
+        else
+        {
+            <div class="mesas-grid">
+                @foreach (var pedido in Model.Pedidos)
+                {
+                    <div class="mesa-card">
+                        <div class="mesa-header">
+                            <span class="mesa-numero">Mesa @pedido.Mesa?.NumeroMesa</span>
+                            <span class="mesa-estado">@pedido.Estado</span>
+                        </div>
+
+                        <div class="pedido-info">
+                            <p><strong>Mesero:</strong> @(pedido.Mesero?.NombreCompleto ?? pedido.Mesero?.NombreUsuario)</p>
+                            <p><strong>Hora:</strong> @pedido.FechaCreacion.ToLocalTime().ToString("hh:mm tt")</p>
+                        </div>
+
+                        <ul class="pedido-items">
+                            @if (pedido.Detalles != null && pedido.Detalles.Any())
+                            {
+                                foreach (var detalle in pedido.Detalles)
+                                {
+                                    <li>
+                                        <div>
+                                            <strong style="color: var(--primary);">@detalle.Cantidad x</strong>
+                                            <span style="color: var(--text-light);">@(detalle.Producto?.Nombre ?? "Producto sin nombre")</span>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(detalle.Notas))
+                                        {
+                                            <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic; margin-left: 20px;">
+                                                ↳ @detalle.Notas
+                                            </span>
+                                        }
+                                    </li>
+                                }
+                            }
+                            else
+                            {
+                                <li style="color: #dc3545; text-align: center;">No hay productos en este pedido.</li>
+                            }
+                        </ul>
+
+                        <div class="pedido-total">Total: Bs. @pedido.Total.ToString("0.00")</div>
+
+                        <div class="card-actions">
+                            <button class="btn-accion btn-pdf" onclick="generarPDF(@pedido.Id)">
+                                <i class="fas fa-print"></i> Imprimir
+                            </button>
+                            <button class="btn-accion btn-cobrar" onclick="abrirModalCobro(@pedido.Id, @pedido.Total)">
+                                <i class="fas fa-cash-register"></i> Cobrar
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <footer>
+        <div class="social-footer">
+            <a href="https://www.facebook.com/" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.instagram.com/" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.tiktok.com/" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+        <div class="copyright">
+            © 2026 <span style="color: var(--primary); font-weight: 600;">SICODELY</span> - Todos los derechos reservados | Café · Comida · Coctel
+        </div>
+    </footer>
+
+    <!-- MODAL DE PAGO -->
+    <div class="modal-pago" id="modalCobro">
+        <div class="modal-pago-box">
+            <h3><i class="fas fa-cash-register"></i> Cobrar Mesa</h3>
+            <p>Selecciona el método de pago</p>
+            <div class="modal-total" id="modalTotal">Bs. 0.00</div>
+
+            <div class="metodos-pago" id="metodosPago">
+                <button class="metodo-btn active" onclick="seleccionarMetodo('Efectivo', this)">
+                    <i class="fas fa-money-bill-wave"></i> Efectivo
+                </button>
+                <button class="metodo-btn" onclick="seleccionarMetodo('QR', this)">
+                    <i class="fas fa-qrcode"></i> QR
+                </button>
+                <button class="metodo-btn" onclick="seleccionarMetodo('Tarjeta', this)">
+                    <i class="fas fa-credit-card"></i> Tarjeta
+                </button>
+            </div>
+
+            <div class="qr-container" id="qrContainer">
+                <img src="~/images/qr.jpeg" alt="QR de Pago Sicodely" onerror="this.src='https://via.placeholder.com/250?text=QR+No+Disponible'">
+                <p>Escanea el QR para pagar</p>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-cancelar-pago" onclick="cerrarModalCobro()">Cancelar</button>
+                <button class="btn-confirmar-pago" id="btnConfirmarCobro" onclick="confirmarCobro()">Confirmar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    @Html.AntiForgeryToken()
+
+    <script>
+            // ==========================================
+            // FUNCIÓN PARA MOSTRAR TOASTS (NOTIFICACIONES)
+            // ==========================================
+            function showToast(mensaje, tipo = 'info') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${tipo}`;
+
+                let icon = 'fa-info-circle';
+                if (tipo === 'success') icon = 'fa-check-circle';
+                if (tipo === 'error') icon = 'fa-exclamation-circle';
+
+                toast.innerHTML = `<i class="fas ${icon}"></i> <span>${mensaje}</span>`;
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.animation = 'slideInRight 0.3s ease-out reverse forwards';
+                    setTimeout(() => toast.remove(), 300);
+                }, 4000);
+            }
+
+            // ==========================================
+            // NOMBRE DEL MESERO EN EL HEADER
+            // ==========================================
+            window.addEventListener('DOMContentLoaded', () => {
+                const nombreGuardado = localStorage.getItem('sicodely_mesero_nombre');
+                if (nombreGuardado) {
+                    document.getElementById('nombreHeader').innerText = nombreGuardado;
+                }
+            });
+
+            // ==========================================
+            // LÓGICA DE COBRO
+            // ==========================================
+            let pedidoIdActual = 0;
+            let metodoPagoActual = 'Efectivo';
+
+            function abrirModalCobro(id, total) {
+                pedidoIdActual = id;
+                metodoPagoActual = 'Efectivo';
+                document.getElementById('modalTotal').innerText = `Bs. ${total.toFixed(2)}`;
+                document.getElementById('modalCobro').classList.add('active');
+
+                document.querySelectorAll('.metodo-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector('.metodo-btn').classList.add('active');
+                document.getElementById('qrContainer').classList.remove('active');
+            }
+
+            function cerrarModalCobro() {
+                document.getElementById('modalCobro').classList.remove('active');
+            }
+
+            function seleccionarMetodo(metodo, btn) {
+                metodoPagoActual = metodo;
+                document.querySelectorAll('.metodo-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const qrContainer = document.getElementById('qrContainer');
+                if (metodo === 'QR') {
+                    qrContainer.classList.add('active');
+                } else {
+                    qrContainer.classList.remove('active');
+                }
+            }
+
+            async function confirmarCobro() {
+                const btn = document.getElementById('btnConfirmarCobro');
+                if (btn.disabled) return;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+
+                // TIMEOUT DE 5 SEGUNDOS
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+                try {
+                    const response = await fetch('/Mesero/CobrarPedido', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        },
+                        body: JSON.stringify({
+                            pedidoId: pedidoIdActual,
+                            metodoPago: metodoPagoActual
+                        }),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        showToast(data.mensaje, 'success');
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        showToast(data.mensaje || 'Error al cobrar el pedido.', 'error');
+                    }
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        showToast('El servidor tardó demasiado. Intenta de nuevo.', 'error');
+                    } else {
+                        showToast('Error de conexión con el servidor.', 'error');
+                    }
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = 'Confirmar Pago';
+                }
+            }
+
+            function generarPDF(pedidoId) {
+                window.open(`/Mesero/GenerarComandaPdf?pedidoId=${pedidoId}`, '_blank');
+            }
+    </script>
+</body>
+</html>

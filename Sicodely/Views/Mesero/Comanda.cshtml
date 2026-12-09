@@ -1,0 +1,1538 @@
+﻿@model Sicodely.Models.ComandaViewModel
+@{
+    ViewData["Title"] = "Comanda - Sicodely";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #1A1211;
+            --bg-nav: rgba(26, 18, 17, 0.85);
+            --card-bg: rgba(35, 45, 46, 0.75);
+            --card-hover: rgba(44, 57, 59, 0.9);
+            --primary: #E89C9A;
+            --primary-dark: #C97C7A;
+            --secondary: #8B5E3C;
+            --text-light: #F5EFE6;
+            --text-muted: #9EAAA9;
+            --radius: 20px;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .fondo-sicodely {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background-color: #1A1211;
+            overflow: hidden;
+        }
+
+            .fondo-sicodely::before, .fondo-sicodely::after {
+                content: '';
+                position: absolute;
+                border-radius: 50%;
+                filter: blur(80px);
+                opacity: 0.4;
+            }
+
+            .fondo-sicodely::before {
+                width: 400px;
+                height: 400px;
+                background: rgba(232, 156, 154, 0.3);
+                top: -100px;
+                left: -100px;
+                animation: flotarAura1 20s ease-in-out infinite alternate;
+            }
+
+            .fondo-sicodely::after {
+                width: 500px;
+                height: 500px;
+                background: rgba(139, 94, 60, 0.25);
+                bottom: -150px;
+                right: -150px;
+                animation: flotarAura2 25s ease-in-out infinite alternate;
+            }
+
+        .aura-extra {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(80px);
+            background: rgba(46, 94, 99, 0.25);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: flotarAura3 15s ease-in-out infinite alternate;
+        }
+
+        @@keyframes flotarAura1 {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(100px, 100px) scale(1.2);
+            }
+        }
+
+        @@keyframes flotarAura2 {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(-100px, -100px) scale(1.1);
+            }
+        }
+
+        @@keyframes flotarAura3 {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            100% {
+                transform: translate(-30%, -70%) scale(1.3);
+            }
+        }
+
+        header {
+            background: var(--bg-nav);
+            backdrop-filter: blur(25px);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(232,156,154,0.1);
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            object-fit: cover;
+            box-shadow: 0 0 20px rgba(232,156,154,0.4);
+            animation: pulseBorder 3s ease-in-out infinite;
+        }
+
+        @@keyframes pulseBorder {
+            0%, 100% {
+                border-color: var(--primary);
+                box-shadow: 0 0 20px rgba(232, 156, 154, 0.4);
+            }
+
+            50% {
+                border-color: var(--secondary);
+                box-shadow: 0 0 40px rgba(139, 94, 60, 0.6);
+            }
+        }
+
+        .logo-text h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            line-height: 1;
+            letter-spacing: 1px;
+        }
+
+        .logo-text p {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+            .user-badge .name {
+                font-weight: 600;
+                color: var(--text-light);
+                font-size: 0.9rem;
+            }
+
+            .user-badge .role {
+                font-size: 0.7rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+        .btn-back {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+            .btn-back:hover {
+                background: var(--primary);
+                color: var(--bg-dark);
+                box-shadow: 0 0 15px rgba(232,156,154,0.4);
+            }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+
+        .sidebar {
+            width: 95px;
+            background: rgba(22, 16, 16, 0.6);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(232,156,154,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 0.5rem;
+            gap: 12px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+            .sidebar::-webkit-scrollbar {
+                width: 0;
+            }
+
+        .cat-btn {
+            width: 80px;
+            padding: 10px 5px;
+            border-radius: 15px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+            .cat-btn i {
+                font-size: 1.3rem;
+                transition: 0.3s;
+            }
+
+            .cat-btn span {
+                font-size: 0.55rem;
+                font-weight: 600;
+                text-align: center;
+                line-height: 1.1;
+            }
+
+            .cat-btn:hover {
+                color: var(--text-light);
+                background: rgba(255,255,255,0.03);
+                border-color: rgba(255,255,255,0.05);
+            }
+
+            .cat-btn.active {
+                color: var(--primary);
+                background: rgba(232, 156, 154, 0.08);
+                border-color: rgba(232, 156, 154, 0.2);
+                box-shadow: 0 0 20px rgba(232,156,154,0.1);
+                transform: scale(1.05);
+            }
+
+                .cat-btn.active i {
+                    transform: scale(1.15) translateY(-2px);
+                    text-shadow: 0 0 10px rgba(232,156,154,0.5);
+                }
+
+        .products-container {
+            flex: 1;
+            padding: 2rem 2.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            scroll-behavior: smooth;
+        }
+
+        .category-section {
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+            .category-section:nth-child(1) {
+                animation-delay: 0.1s;
+            }
+
+            .category-section:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+
+            .category-section:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+
+        .category-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--text-light);
+            margin-bottom: 1.2rem;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            display: inline-block;
+            position: relative;
+        }
+
+            .category-title::after {
+                content: '';
+                position: absolute;
+                bottom: -2px;
+                left: 0;
+                width: 40%;
+                height: 2px;
+                background: #FFF;
+                box-shadow: 0 0 10px #FFF;
+            }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.03);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+            .product-card::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at top right, rgba(232,156,154,0.08), transparent 60%);
+                opacity: 0;
+                transition: 0.4s;
+            }
+
+            .product-card:hover::after {
+                opacity: 1;
+            }
+
+            .product-card:hover {
+                transform: translateY(-8px) scale(1.02);
+                box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+                border-color: rgba(232,156,154,0.2);
+                background: var(--card-hover);
+            }
+
+            .product-card h4 {
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: var(--text-light);
+                margin-bottom: 5px;
+                position: relative;
+                z-index: 1;
+            }
+
+            .product-card p {
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                margin-bottom: 15px;
+                flex: 1;
+                line-height: 1.5;
+                position: relative;
+                z-index: 1;
+            }
+
+        .card-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .price {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--primary);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .price-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .price-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(232,156,154,0.05);
+            border: 1px solid rgba(232,156,154,0.2);
+            border-radius: 10px;
+            padding: 5px 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            flex: 1 1 45%;
+        }
+
+            .price-option:hover {
+                background: rgba(232,156,154,0.15);
+                border-color: var(--primary);
+                transform: translateY(-2px);
+            }
+
+            .price-option .label {
+                font-size: 0.6rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                font-weight: 600;
+            }
+
+            .price-option .value {
+                font-size: 0.95rem;
+                font-weight: 800;
+                color: var(--primary);
+                font-family: 'Playfair Display', serif;
+            }
+
+        .btn-add {
+            background: rgba(232, 156, 154, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(232, 156, 154, 0.3);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+            .btn-add:hover {
+                background: var(--primary);
+                color: var(--bg-dark);
+                transform: scale(1.1) rotate(90deg);
+                box-shadow: 0 0 15px rgba(232, 156, 154, 0.5);
+            }
+
+        .cart-panel {
+            width: 400px;
+            background: rgba(26, 18, 17, 0.85);
+            backdrop-filter: blur(25px);
+            border-left: 1px solid rgba(232,156,154,0.1);
+            display: flex;
+            flex-direction: column;
+            z-index: 200;
+            box-shadow: -15px 0 40px rgba(0,0,0,0.6);
+            transition: var(--transition);
+        }
+
+        .cart-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .cart-header h3 {
+                font-family: 'Playfair Display', serif;
+                color: var(--primary);
+                font-size: 1.3rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                text-shadow: 0 0 10px rgba(232,156,154,0.3);
+            }
+
+        .mesa-wrapper {
+            padding: 1.5rem 1.5rem 0.5rem;
+        }
+
+        .mesa-selector {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-light);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+            .mesa-selector:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 15px rgba(232,156,154,0.2);
+            }
+
+            .mesa-selector option {
+                background: var(--bg-dark);
+            }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1.5rem;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px dashed rgba(255,255,255,0.05);
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .cart-item-info h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 2px;
+        }
+
+        .cart-item-info span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .cart-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-qty {
+            background: rgba(255,255,255,0.03);
+            color: var(--text-muted);
+            border: 1px solid rgba(255,255,255,0.1);
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            transition: 0.2s;
+        }
+
+            .btn-qty:hover {
+                border-color: var(--primary);
+                color: var(--primary);
+                background: rgba(232,156,154,0.1);
+            }
+
+        .qty-display {
+            font-size: 0.95rem;
+            font-weight: 700;
+            width: 25px;
+            text-align: center;
+        }
+
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .obs-wrapper {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .obs-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .obs-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            color: var(--text-light);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            resize: none;
+            height: 70px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+            .obs-input::placeholder {
+                color: var(--text-muted);
+                font-style: italic;
+            }
+
+            .obs-input:focus {
+                border-color: var(--primary);
+                background: rgba(232, 156, 154, 0.05);
+                box-shadow: 0 0 10px rgba(232, 156, 154, 0.1);
+            }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+
+            .total-row span:first-child {
+                font-size: 0.9rem;
+                color: var(--text-muted);
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            .total-row span:last-child {
+                font-weight: 800;
+                color: var(--text-light);
+                font-size: 1.6rem;
+                font-family: 'Playfair Display', serif;
+            }
+
+        .btn-enviar {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            padding: 1.2rem;
+            border-radius: 12px;
+            color: var(--bg-dark);
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(232,156,154,0.2);
+        }
+
+            .btn-enviar:hover:not(:disabled) {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 25px rgba(232,156,154,0.4);
+            }
+
+            .btn-enviar:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .empty-cart {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: var(--text-muted);
+            animation: fadeIn 0.5s;
+        }
+
+            .empty-cart i {
+                font-size: 3rem;
+                margin-bottom: 1rem;
+                color: rgba(255,255,255,0.05);
+            }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            animation: slideInRight 0.3s ease-out;
+            backdrop-filter: blur(10px);
+        }
+
+        .toast-success {
+            background: rgba(40, 167, 69, 0.9);
+            border: 1px solid #28a745;
+        }
+
+        .toast-error {
+            background: rgba(220, 53, 69, 0.9);
+            border: 1px solid #dc3545;
+        }
+
+        .btn-cart-mobile {
+            display: none;
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: var(--primary);
+            color: var(--bg-dark);
+            border: none;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(232,156,154,0.4);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        .badge-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #FFF;
+            color: var(--bg-dark);
+            font-size: 0.8rem;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            border: 2px solid var(--primary);
+        }
+
+        .btn-close-cart {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        footer {
+            background: #1E1E1E;
+            padding: 1rem 0;
+            border-top: 2px solid var(--primary);
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .social-footer {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+            .social-footer a {
+                color: var(--text-muted);
+                font-size: 1.2rem;
+                transition: 0.3s;
+            }
+
+                .social-footer a:hover {
+                    color: var(--primary);
+                    transform: translateY(-5px) scale(1.1);
+                }
+
+        .copyright {
+            font-size: 0.65rem;
+            color: #777;
+        }
+
+        .modal-licuado {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+            .modal-licuado.active {
+                display: flex;
+            }
+
+        .modal-licuado-box {
+            background: var(--card-bg);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 1.5rem;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+            .modal-licuado-box h3 {
+                font-family: 'Playfair Display', serif;
+                color: var(--primary);
+                margin-bottom: 1rem;
+            }
+
+        .modal-section {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+            .modal-section label {
+                display: block;
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                margin-bottom: 5px;
+            }
+
+            .modal-section .options {
+                display: flex;
+                gap: 8px;
+            }
+
+                .modal-section .options button {
+                    flex: 1;
+                    padding: 8px;
+                    border-radius: 8px;
+                    border: 1px solid rgba(255,255,255,0.1);
+                    background: rgba(255,255,255,0.03);
+                    color: var(--text-light);
+                    cursor: pointer;
+                    font-weight: 600;
+                    transition: 0.2s;
+                }
+
+                    .modal-section .options button.active {
+                        background: var(--primary);
+                        color: var(--bg-dark);
+                        border-color: var(--primary);
+                    }
+
+        .modal-price-preview {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-light);
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+            .modal-price-preview span {
+                color: var(--primary);
+                font-family: 'Playfair Display', serif;
+            }
+
+        .modal-licuado-box .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+
+            .modal-licuado-box .actions button {
+                flex: 1;
+                padding: 12px;
+                border-radius: 10px;
+                border: none;
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+            .modal-licuado-box .actions .btn-cancel {
+                background: transparent;
+                border: 1px solid var(--text-muted);
+                color: var(--text-muted);
+            }
+
+            .modal-licuado-box .actions .btn-confirm {
+                background: var(--primary);
+                color: var(--bg-dark);
+            }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @@keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(232, 156, 154, 0.5);
+            }
+
+            70% {
+                box-shadow: 0 0 0 20px rgba(232, 156, 154, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(232, 156, 154, 0);
+            }
+        }
+
+        @@media (max-width: 1024px) {
+            header {
+                padding: 0.8rem 1rem;
+            }
+
+            .logo-text p {
+                display: none;
+            }
+
+            .user-badge .role {
+                display: none;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: 85px;
+                flex-direction: row;
+                padding: 0.5rem;
+                overflow-x: auto;
+                border-right: none;
+                border-bottom: 1px solid rgba(255,255,255,0.05);
+                gap: 5px;
+                align-items: center;
+            }
+
+            .cat-btn {
+                width: 75px;
+                height: 70px;
+                flex-shrink: 0;
+                justify-content: center;
+            }
+
+                .cat-btn span {
+                    font-size: 0.5rem;
+                }
+
+            .main-container {
+                flex-direction: column;
+            }
+
+            .products-container {
+                padding: 1.5rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 1rem;
+            }
+
+            .product-card {
+                padding: 1rem;
+            }
+
+                .product-card h4 {
+                    font-size: 1rem;
+                }
+
+                .product-card p {
+                    font-size: 0.75rem;
+                }
+
+            .cart-panel {
+                position: fixed;
+                bottom: -100%;
+                left: 0;
+                width: 100%;
+                height: 90vh;
+                border-radius: 24px 24px 0 0;
+                transition: bottom 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                border-left: none;
+            }
+
+                .cart-panel.active {
+                    bottom: 0;
+                }
+
+            .btn-cart-mobile {
+                display: flex;
+            }
+
+            .btn-close-cart {
+                display: block;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-left {
+                gap: 10px;
+            }
+
+            .logo-img {
+                width: 35px;
+                height: 35px;
+            }
+
+            .logo-text h1 {
+                font-size: 1.2rem;
+            }
+
+            .btn-back {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(232,156,154,0.2);
+            border-radius: 10px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--primary);
+            }
+    </style>
+</head>
+<body>
+
+    <div class="fondo-sicodely">
+        <div class="aura-extra"></div>
+    </div>
+
+    <header>
+        <div class="header-left">
+            <img src="~/images/logo.jpg" alt="Sicodely" class="logo-img" onerror="this.src='https://via.placeholder.com/50'">
+            <div class="logo-text">
+                <h1>SICODELY</h1>
+                <p>Café · Comida · Coctel</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="user-badge">
+                <span class="name" id="nombreHeader"></span>
+                <span class="role" id="turnoMesero">Mesero</span>
+            </div>
+            <a href="/Home/PanelMesero" class="btn-back"><i class="fas fa-arrow-left"></i> Volver al Panel</a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="sidebar" id="sidebarCategorias">
+            <button class="cat-btn active" onclick="scrollToSection('cat-all', this)">
+                <i class="fas fa-layer-group"></i><span>Todos</span>
+            </button>
+            @foreach (var cat in Model.MenuAgrupado)
+            {
+                <button class="cat-btn" onclick="scrollToSection('cat-@cat.CategoriaId', this)">
+                    @if (cat.CategoriaNombre.Contains("Clásico"))
+                    {
+                        <i class="fas fa-utensils"></i>
+                    }
+                    else if (cat.CategoriaNombre.Contains("Sándwich"))
+                    {
+
+                        <i class="fas fa-bread-slice"></i>
+                    }
+                    else if (cat.CategoriaNombre.Contains("Panini"))
+                    {
+
+                        <i class="fas fa-cheese"></i>
+                    }
+                    else if (cat.CategoriaNombre.Contains("Empanada"))
+                    {
+
+                        <i class="fas fa-cookie"></i>
+                    }
+                    else if (cat.CategoriaNombre.Contains("Caliente"))
+                    {
+
+                        <i class="fas fa-mug-hot"></i>
+                    }
+                    else if (cat.CategoriaNombre.Contains("Frío"))
+                    {
+
+                        <i class="fas fa-glass-whiskey"></i>
+                    }
+                    else if (cat.CategoriaNombre.Contains("Frappé"))
+                    {
+
+                        <i class="fas fa-snowflake"></i>
+                    }
+                    else if (cat.CategoriaNombre.Contains("Mix"))
+                    {
+
+                        <i class="fas fa-blender"></i>
+                    }
+                    else if (cat.CategoriaNombre.Contains("Licuado") || cat.CategoriaNombre.Contains("Jugo"))
+                    {
+
+                        <i class="fas fa-glass-water"></i>
+                    }
+                    else if (cat.CategoriaNombre.Contains("Coctel"))
+                    {
+
+                        <i class="fas fa-cocktail"></i>
+                    }
+                    else if (cat.CategoriaNombre.Contains("Casa"))
+                    {
+
+                        <i class="fas fa-star"></i>
+                    }
+                    else
+                    {
+
+                        <i class="fas fa-wine-bottle"></i>
+                    }
+                    <span>@cat.CategoriaNombre</span>
+                </button>
+            }
+        </div>
+
+        <div class="products-container" id="productsContainer">
+            @foreach (var cat in Model.MenuAgrupado)
+            {
+                <div class="category-section" id="cat-@cat.CategoriaId">
+                    <h2 class="category-title">@cat.CategoriaNombre</h2>
+                    <div class="products-grid">
+                        @foreach (var prod in cat.Productos)
+                        {
+                            <div class="product-card">
+                                <div>
+                                    <h4>@prod.Nombre</h4>
+                                    <p>@prod.Descripcion</p>
+                                </div>
+                                <div class="card-bottom">
+                                    @if (cat.CategoriaNombre.Contains("Licuados") && !cat.CategoriaNombre.Contains("Mix"))
+                                    {
+                                        <div class="price-options">
+                                            <div class="price-option" style="flex: 1 1 100%;" onclick="abrirModalLicuado(@prod.Id, '@prod.Nombre.Replace("'", "\\'")', @(prod.Precio ?? 0), @(prod.PrecioJarra ?? 0), @(prod.PrecioLeche ?? 0), @(prod.PrecioJarraLeche ?? 0))">
+                                                <span class="label">Configurar Licuado</span>
+                                                <span class="value">Bs. @(prod.Precio ?? prod.PrecioJarra ?? prod.PrecioLeche ?? prod.PrecioJarraLeche ?? 0)</span>
+                                            </div>
+                                        </div>
+                                    }
+                                    else if (prod.PrecioJarra.HasValue)
+                                    {
+                                        <div class="price-options">
+                                            <div class="price-option" onclick="agregarAlCarrito(@prod.Id, '@prod.Nombre.Replace("'", "\\'")', @prod.Precio.Value, 'Copa')">
+                                                <span class="label">Copa</span>
+                                                <span class="value">Bs. @prod.Precio.Value.ToString("0.00")</span>
+                                            </div>
+                                            <div class="price-option" onclick="agregarAlCarrito(@prod.Id, '@prod.Nombre.Replace("'", "\\'")', @prod.PrecioJarra.Value, 'Jarra')">
+                                                <span class="label">Jarra</span>
+                                                <span class="value">Bs. @prod.PrecioJarra.Value.ToString("0.00")</span>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="price">Bs. @(prod.Precio?.ToString("0.00") ?? "N/A")</span>
+                                        <button class="btn-add" onclick="agregarAlCarrito(@prod.Id, '@prod.Nombre.Replace("'", "\\'")', @prod.Precio ?? 0, '')" title="Añadir a la comanda">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="cart-panel" id="cartPanel">
+            <div class="cart-header">
+                <h3><i class="fas fa-receipt"></i> Comanda</h3>
+                <button class="btn-close-cart" onclick="toggleCart()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="mesa-wrapper">
+                <select id="selectMesa" class="mesa-selector">
+                    <option value="">-- Seleccionar Mesa --</option>
+                    @foreach (var mesa in Model.Mesas)
+                    {
+                        <option value="@mesa.Id">Mesa @mesa.NumeroMesa (@mesa.Estado)</option>
+                    }
+                </select>
+            </div>
+            <div class="cart-items" id="listaCarrito">
+                <div class="empty-cart"><i class="fas fa-shopping-basket"></i><p>La comanda está vacía.<br>Agrega productos del menú.</p></div>
+            </div>
+            <div class="cart-footer">
+                <div class="obs-wrapper">
+                    <label class="obs-label"><i class="fas fa-pen"></i> Observaciones</label>
+                    <textarea id="inputObservacion" class="obs-input" placeholder="Escribe aquí notas para cocina o cliente (Ej: Sin cebolla, término medio...)"></textarea>
+                </div>
+
+                <div class="total-row"><span>Total a pagar</span><span id="totalCarrito">Bs. 0.00</span></div>
+                <button class="btn-enviar" id="btnEnviar" onclick="enviarPedido()">
+                    Enviar Pedido <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-cart-mobile" onclick="toggleCart()">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="badge-count" id="badgeCount">0</span>
+    </button>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    @Html.AntiForgeryToken()
+
+    <footer>
+        <div class="social-footer">
+            <a href="https://www.facebook.com/" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.instagram.com/" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.tiktok.com/" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+        <div class="copyright">
+            © 2026 <span style="color: var(--primary); font-weight: 600;">SICODELY</span> - Todos los derechos reservados | Café · Comida · Coctel
+        </div>
+    </footer>
+
+    <script>
+        let carrito = [];
+
+        function toggleCart() { document.getElementById('cartPanel').classList.toggle('active'); }
+        function scrollToSection(sectionId, btnElement) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+            const container = document.getElementById('productsContainer');
+            if (sectionId === 'cat-all') { container.scrollTo({ top: 0, behavior: 'smooth' }); }
+            else {
+                const section = document.getElementById(sectionId);
+                if (section) { const offset = section.offsetTop - 20; container.scrollTo({ top: offset, behavior: 'smooth' }); }
+            }
+        }
+
+        function showToast(mensaje, tipo) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${tipo}`;
+            let icon = tipo === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i> ${mensaje}`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.animation = 'slideInRight 0.3s ease-out reverse forwards'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        function agregarAlCarrito(id, nombre, precio, presentacion = '') {
+            const nombreCompleto = presentacion ? `${nombre} (${presentacion})` : nombre;
+            const itemExistente = carrito.find(i => i.productoId === id && i.presentacion === presentacion);
+            if (itemExistente) { itemExistente.cantidad++; }
+            else { carrito.push({ productoId: id, nombre: nombreCompleto, precio: precio, cantidad: 1, presentacion: presentacion }); }
+            renderizarCarrito();
+            showToast(`<b>${nombreCompleto}</b> añadido`, 'success');
+            if (window.event && window.event.target) {
+                const btn = window.event.target.closest('.btn-add');
+                if (btn) { btn.style.transform = 'scale(0.8)'; setTimeout(() => { btn.style.transform = 'scale(1)'; }, 150); }
+            }
+        }
+
+        function cambiarCantidad(id, delta) {
+            const item = carrito.find(i => i.productoId === id);
+            if (item) { item.cantidad += delta; if (item.cantidad <= 0) { carrito = carrito.filter(i => i.productoId !== id); } renderizarCarrito(); }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const nombreGuardado = localStorage.getItem('sicodely_mesero_nombre');
+            if (nombreGuardado) { document.getElementById('nombreHeader').innerText = nombreGuardado; }
+        });
+
+        function renderizarCarrito() {
+            const contenedor = document.getElementById('listaCarrito');
+            const totalSpan = document.getElementById('totalCarrito');
+            const badge = document.getElementById('badgeCount');
+            contenedor.innerHTML = '';
+            let total = 0; let totalItems = 0;
+            if (carrito.length === 0) {
+                contenedor.innerHTML = '<div class="empty-cart"><i class="fas fa-shopping-basket"></i><p>La comanda está vacía.<br>Agrega productos del menú.</p></div>';
+                totalSpan.innerText = 'Bs. 0.00'; badge.innerText = '0'; return;
+            }
+            carrito.forEach((item) => {
+                total += item.precio * item.cantidad; totalItems += item.cantidad;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `<div class="cart-item-info"><h5>${item.nombre}</h5><span>Bs. ${item.precio.toFixed(2)} c/u</span></div><div class="cart-controls"><button class="btn-qty" onclick="cambiarCantidad(${item.productoId}, -1)"><i class="fas fa-minus"></i></button><span class="qty-display">${item.cantidad}</span><button class="btn-qty" onclick="cambiarCantidad(${item.productoId}, 1)"><i class="fas fa-plus"></i></button></div>`;
+                contenedor.appendChild(div);
+            });
+            totalSpan.innerText = `Bs. ${total.toFixed(2)}`; badge.innerText = totalItems;
+        }
+
+        async function enviarPedido() {
+            const mesaId = document.getElementById('selectMesa').value;
+            if (!mesaId) { showToast('Selecciona una mesa primero.', 'error'); return; }
+            if (carrito.length === 0) { showToast('Agrega productos a la comanda.', 'error'); return; }
+    
+            const btn = document.getElementById('btnEnviar');
+            if (btn.disabled) return;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+    
+            const nombreMesero = localStorage.getItem('sicodely_mesero_nombre') || 'Mesero Desconocido';
+            const observacion = document.getElementById('inputObservacion').value.trim();
+            const payload = {
+                mesaId: parseInt(mesaId),
+                nombreMesero: nombreMesero,
+                observacion: observacion,
+                items: carrito.map(i => ({
+                    productoId: i.productoId,
+                    cantidad: i.cantidad,
+                    precioUnitario: i.precio,
+                    notas: i.presentacion || ""
+                }))
+            };
+    
+            // --- TIEMPO LÍMITE DE 15 SEGUNDOS ---
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+            try {
+                const response = await fetch('/Mesero/CrearPedido', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                // ... resto del código
+        
+                clearTimeout(timeoutId);
+        
+                const textoRespuesta = await response.text();
+        
+                if (response.ok) {
+                    showToast('Pedido enviado a cocina con éxito.', 'success');
+                    carrito = [];
+                    renderizarCarrito();
+                    document.getElementById('selectMesa').value = '';
+                    document.getElementById('inputObservacion').value = '';
+                    if (window.innerWidth <= 1024) toggleCart();
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast('Error del servidor: ' + textoRespuesta.substring(0, 50), 'error');
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    showToast('La conexión a Supabase está muy lenta. Verifica tu internet y reintenta.', 'error');
+                } else {
+                    showToast('Error de red: ' + error.message, 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Enviar Pedido <i class="fas fa-arrow-right"></i>';
+            }
+        }
+
+        let licuadoActual = null;
+        let opcionesLicuado = { tamano: 'Vaso', base: 'Agua', hierba: 'Con', extra: 'No' };
+        let preciosLicuado = { vasoAgua: 0, jarraAgua: 0, vasoLeche: 0, jarraLeche: 0 };
+
+        function abrirModalLicuado(id, nombre, vasoAgua, jarraAgua, vasoLeche, jarraLeche) {
+            licuadoActual = { id, nombre }; preciosLicuado = { vasoAgua, jarraAgua, vasoLeche, jarraLeche };
+            const soloJarra = (vasoAgua === 0 && vasoLeche === 0 && jarraAgua > 0);
+            opcionesLicuado = { tamano: soloJarra ? 'Jarra' : 'Vaso', base: jarraAgua > 0 ? 'Agua' : 'Leche', hierba: 'Con', extra: 'No' };
+            document.getElementById('modalLicuadoTitle').innerText = nombre;
+            document.getElementById('seccionTamano').style.display = soloJarra ? 'none' : 'block';
+            document.getElementById('seccionBase').style.display = soloJarra ? 'none' : 'block';
+            document.querySelectorAll('#opcionesTamano button').forEach(b => b.classList.remove('active'));
+            if (!soloJarra) document.querySelector('#opcionesTamano button').classList.add('active');
+            document.querySelectorAll('#opcionesBase button').forEach(b => b.classList.remove('active'));
+            if (!soloJarra) document.querySelector('#opcionesBase button').classList.add('active');
+            document.querySelectorAll('#opcionesHierba button').forEach(b => b.classList.remove('active'));
+            document.querySelector('#opcionesHierba button').classList.add('active');
+            document.querySelectorAll('#opcionesExtra button').forEach(b => b.classList.remove('active'));
+            document.querySelector('#opcionesExtra button').classList.add('active');
+            document.getElementById('modalLicuado').classList.add('active');
+            actualizarPreviewPrecio();
+        }
+
+        function seleccionarTamano(tamano, btn) { opcionesLicuado.tamano = tamano; document.querySelectorAll('#opcionesTamano button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); actualizarPreviewPrecio(); }
+        function seleccionarBase(base, btn) { opcionesLicuado.base = base; document.querySelectorAll('#opcionesBase button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); actualizarPreviewPrecio(); }
+        function seleccionarHierba(hierba, btn) { opcionesLicuado.hierba = hierba; document.querySelectorAll('#opcionesHierba button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+        function seleccionarExtra(extra, btn) { opcionesLicuado.extra = extra; document.querySelectorAll('#opcionesExtra button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); actualizarPreviewPrecio(); }
+
+        function actualizarPreviewPrecio() {
+            let precio = 0;
+            if (opcionesLicuado.tamano === 'Vaso') { precio = opcionesLicuado.base === 'Leche' ? preciosLicuado.vasoLeche : preciosLicuado.vasoAgua; }
+            else { precio = opcionesLicuado.base === 'Leche' ? preciosLicuado.jarraLeche : preciosLicuado.jarraAgua; }
+            if (opcionesLicuado.tamano === 'Jarra') { precio = opcionesLicuado.base === 'Leche' ? preciosLicuado.jarraLeche : preciosLicuado.jarraAgua; }
+            if (opcionesLicuado.extra === 'Si') precio += (opcionesLicuado.tamano === 'Vaso') ? 2 : 5;
+            document.getElementById('previewPrecio').innerText = `Bs. ${precio.toFixed(2)}`;
+            return precio;
+        }
+
+        function cerrarModalLicuado() { document.getElementById('modalLicuado').classList.remove('active'); }
+        function confirmarLicuado() {
+            if (!licuadoActual) return;
+            const precioFinal = actualizarPreviewPrecio();
+            let notas = `${opcionesLicuado.tamano}, ${opcionesLicuado.base}, ${opcionesLicuado.hierba} Hierba`;
+            if (opcionesLicuado.extra === 'Si') notas += ', Frappeado';
+            agregarAlCarrito(licuadoActual.id, licuadoActual.nombre, precioFinal, notas);
+            cerrarModalLicuado();
+        }
+    </script>
+    
+    <!-- Modal de Licuados -->
+    <div class="modal-licuado" id="modalLicuado">
+        <div class="modal-licuado-box">
+            <h3 id="modalLicuadoTitle">Configurar Licuado</h3>
+            <div class="modal-section" id="seccionTamano">
+                <label>Tamaño:</label>
+                <div class="options" id="opcionesTamano">
+                    <button class="active" onclick="seleccionarTamano('Vaso', this)">Vaso</button>
+                    <button onclick="seleccionarTamano('Jarra', this)">Jarra</button>
+                </div>
+            </div>
+            <div class="modal-section" id="seccionBase">
+                <label>Base:</label>
+                <div class="options" id="opcionesBase">
+                    <button class="active" onclick="seleccionarBase('Agua', this)">Con Agua</button>
+                    <button onclick="seleccionarBase('Leche', this)">Con Leche</button>
+                </div>
+            </div>
+            <div class="modal-section">
+                <label>Hierba Buena:</label>
+                <div class="options" id="opcionesHierba">
+                    <button class="active" onclick="seleccionarHierba('Con', this)">Con Hierba</button>
+                    <button onclick="seleccionarHierba('Sin', this)">Sin Hierba</button>
+                </div>
+            </div>
+            <div class="modal-section">
+                <label>Extra:</label>
+                <div class="options" id="opcionesExtra">
+                    <button class="active" onclick="seleccionarExtra('No', this)">Sin Extra</button>
+                    <button onclick="seleccionarExtra('Si', this)">+ Frappeado</button>
+                </div>
+            </div>
+            <div class="modal-price-preview">
+                Total: <span id="previewPrecio">Bs. 0.00</span>
+            </div>
+            <div class="actions">
+                <button class="btn-cancel" onclick="cerrarModalLicuado()">Cancelar</button>
+                <button class="btn-confirm" onclick="confirmarLicuado()">Añadir</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

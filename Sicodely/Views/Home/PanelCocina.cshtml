@@ -1,0 +1,12 @@
+﻿@{
+    ViewData["Title"] = "Panel de Cocina";
+}
+
+<div class="container mt-5 text-center">
+    <h1 class="display-4" style="color: #2E5E63;">¡Bienvenido a Cocina!</h1>
+    <p class="lead">Aquí llegarán los pedidos de los meseros en tiempo real.</p>
+    <hr />
+    <form asp-controller="Account" asp-action="Logout" method="post">
+        <button type="submit" class="btn btn-danger">Cerrar Sesión</button>
+    </form>
+</div>

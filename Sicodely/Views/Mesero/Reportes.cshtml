@@ -1,0 +1,516 @@
+﻿@model Sicodely.Models.ReporteViewModel
+@{
+    ViewData["Title"] = "Mis Reportes - Sicodely";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #1A1211;
+            --bg-card: #231E1B;
+            --bg-card-hover: #2E2723;
+            --primary: #E89C9A;
+            --primary-dark: #C97C7A;
+            --secondary: #8B5E3C;
+            --text-light: #F5EFE6;
+            --text-muted: #9EAAA9;
+            --border-color: rgba(232, 156, 154, 0.15);
+            --success: #28a745;
+            --warning: #ffc107;
+            --info: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image: radial-gradient(circle at 50% 0%, rgba(139, 94, 60, 0.15) 0%, transparent 50%);
+        }
+
+        header {
+            background: rgba(26, 18, 17, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            object-fit: cover;
+            box-shadow: 0 0 15px rgba(232, 156, 154, 0.3);
+        }
+
+        .logo-text h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .logo-text p {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+            .btn-outline:hover {
+                background: var(--primary);
+                color: var(--bg-dark);
+            }
+
+        .btn-success {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+            .btn-success:hover {
+                background: var(--success);
+                color: #fff;
+            }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+            .page-subtitle span {
+                color: var(--primary);
+                font-weight: 600;
+            }
+
+        .filter-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1.5rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+            .input-group label {
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            .input-group input {
+                padding: 10px;
+                background: rgba(0,0,0,0.3);
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 8px;
+                color: var(--text-light);
+                outline: none;
+                transition: 0.3s;
+            }
+
+                .input-group input:focus {
+                    border-color: var(--primary);
+                }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--bg-dark);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(232, 156, 154, 0.4);
+            }
+
+        .section-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+            padding-left: 10px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            transition: 0.3s;
+        }
+
+            .card:hover {
+                transform: translateY(-4px);
+                border-color: rgba(232, 156, 154, 0.3);
+                background: var(--bg-card-hover);
+            }
+
+        .card-icon {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.05);
+            color: var(--primary);
+        }
+
+        .card-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .card-value-sm {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .card-efectivo .card-value-sm {
+            color: var(--success);
+        }
+
+        .card-qr .card-value-sm {
+            color: var(--info);
+        }
+
+        .card-tarjeta .card-value-sm {
+            color: var(--primary);
+        }
+        
+        .card-pendiente {
+            border-color: rgba(255, 193, 7, 0.4);
+            background: rgba(255, 193, 7, 0.05);
+        }
+
+            .card-pendiente .card-value {
+                color: var(--warning);
+            }
+
+            .card-pendiente .card-icon {
+                color: var(--warning);
+                background: rgba(255, 193, 7, 0.1);
+            }
+
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+            .table-container h3 {
+                font-family: 'Playfair Display', serif;
+                font-size: 1.2rem;
+                color: var(--text-light);
+                margin-bottom: 1rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 10px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        td {
+            padding: 14px 10px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .badge {
+            background: rgba(232, 156, 154, 0.1);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        footer {
+            background: #151110;
+            padding: 1.5rem;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .copyright {
+            font-size: 0.7rem;
+            color: #666;
+        }
+
+        @@media (max-width: 768px) {
+            .filter-box {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .grid-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .header-left h1 {
+                font-size: 1.2rem;
+            }
+
+            .btn-outline span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <img src="~/images/logo.jpg" alt="Sicodely" class="logo-img" onerror="this.src='https://via.placeholder.com/50'">
+            <div class="logo-text">
+                <h1>SICODELY</h1>
+                <p>Café · Comida · Coctel</p>
+            </div>
+        </div>
+        <div style="display:flex; gap: 1rem; align-items: center;">
+            <a href="/Home/PanelMesero" class="btn-outline"><i class="fas fa-arrow-left"></i> <span>Volver al Panel</span></a>
+            <a href="#" onclick="descargarPdf(event)" class="btn-outline btn-success"><i class="fas fa-file-pdf"></i> <span>Descargar PDF</span></a>
+        </div>
+    </header>
+
+    <div class="main-content">
+        
+        <div class="page-header">
+            <h1 class="page-title">Mis Reportes de Venta</h1>
+            <p class="page-subtitle">
+                Mesero: <span id="nombreSaludo">Cargando...</span> |
+                Del <span>@Model.FechaInicio.ToString("dd/MM/yyyy")</span> al <span>@Model.FechaFin.ToString("dd/MM/yyyy")</span>
+            </p>
+        </div>
+
+        <form method="get" action="/Mesero/Reportes" class="filter-box">
+            <div class="input-group">
+                <label>Fecha Inicio</label>
+                <input type="date" name="fechaInicio" value="@Model.FechaInicio.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="input-group">
+                <label>Fecha Fin</label>
+                <input type="date" name="fechaFin" value="@Model.FechaFin.ToString("yyyy-MM-dd")" />
+            </div>
+            <button type="submit" class="btn-primary"><i class="fas fa-filter"></i> Filtrar</button>
+        </form>
+
+        <h3 class="section-label"><i class="fas fa-check-circle" style="color: var(--primary); margin-right: 8px;"></i> Mis Ventas (Pagadas)</h3>
+        <div class="grid-cards">
+            <div class="card card-total">
+                <div class="card-icon"><i class="fas fa-cash-register"></i></div>
+                <div class="card-label">Total Recaudado</div>
+                <div class="card-value">Bs. @((Model.TotalEfectivo + Model.TotalQR + Model.TotalTarjeta).ToString("0.00"))</div>
+            </div>
+            <div class="card card-efectivo">
+                <div class="card-icon"><i class="fas fa-money-bill-wave"></i></div>
+                <div class="card-label">Efectivo</div>
+                <div class="card-value-sm">Bs. @Model.TotalEfectivo.ToString("0.00")</div>
+            </div>
+            <div class="card card-qr">
+                <div class="card-icon"><i class="fas fa-qrcode"></i></div>
+                <div class="card-label">QR</div>
+                <div class="card-value-sm">Bs. @Model.TotalQR.ToString("0.00")</div>
+            </div>
+            <div class="card card-tarjeta">
+                <div class="card-icon"><i class="fas fa-credit-card"></i></div>
+                <div class="card-label">Tarjeta</div>
+                <div class="card-value-sm">Bs. @Model.TotalTarjeta.ToString("0.00")</div>
+            </div>
+        </div>
+
+        <h3 class="section-label"><i class="fas fa-clock" style="color: var(--warning); margin-right: 8px;"></i> Mesas Pendientes de Cobro (Todos los Meseros)</h3>
+        <div class="grid-cards">
+            <div class="card card-pendiente">
+                <div class="card-icon"><i class="fas fa-hourglass-half"></i></div>
+                <div class="card-label">Total Pendiente</div>
+                <div class="card-value">Bs. @Model.TotalPendiente.ToString("0.00")</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">@Model.CantidadPendientes mesas ocupadas</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h3><i class="fas fa-chart-bar" style="color: var(--primary);"></i> Top Productos del Turno</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Recaudado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.TopProductos != null && Model.TopProductos.Any())
+                    {
+                        foreach (var prod in Model.TopProductos)
+                        {
+                            <tr>
+                                <td>@prod.NombreProducto</td>
+                                <td><span class="badge">@prod.CantidadVendida</span></td>
+                                <td style="color: var(--primary); font-weight: 700;">Bs. @prod.TotalRecaudado.ToString("0.00")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="empty-message">No hay productos vendidos en este rango de fechas.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <footer>
+        <div class="copyright">
+            © 2026 <span style="color: var(--primary); font-weight: 600;">SICODELY</span> - Todos los derechos reservados
+        </div>
+    </footer>
+
+    <script>
+        function descargarPdf(e) {
+            e.preventDefault();
+            let nombreReal = localStorage.getItem('sicodely_mesero_nombre') || 'Mesero';
+            const urlParams = new URLSearchParams(window.location.search);
+            let fechaInicio = urlParams.get('fechaInicio') || document.querySelector('input[name="fechaInicio"]').value;
+            let fechaFin = urlParams.get('fechaFin') || document.querySelector('input[name="fechaFin"]').value;
+            const urlFinal = `/Mesero/GenerarReportePdf?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}&nombreMesero=${encodeURIComponent(nombreReal)}`;
+            window.open(urlFinal, '_blank');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const nombreGuardado = localStorage.getItem('sicodely_mesero_nombre');
+            if (nombreGuardado) {
+                document.getElementById('nombreSaludo').innerText = nombreGuardado;
+            }
+        });
+    </script>
+</body>
+</html>
